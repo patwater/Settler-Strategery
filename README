@@ -1,9 +1,24 @@
-A couple quick scripts as part of a fun side project to build interactive analytics for Settlers of Catan.  The goal of these tools is to provide quantative rigor to important game considerations like "where should I build?" or "How long until I can build X or Y feature?" 
+Settler-Strategery provides interactive analytics for *Settlers of Catan*. The goal of these tools is to offer quantitative rigor to important game considerations like "Where should I build?" or "How long until I can build X or Y feature?"
 
-We will be adding more features as we hack along and welcome any and all suggestions for analytics.  The site will also ultimately support a blog and/or forum for a more qualatative discussion of game strategy.
+We welcome suggestions for additional analytics. The site will ultimately support a blog and/or forum for a more qualitative discussion of game strategy.
 
 Current files are:
 
-monte_carlo_v1 which is a python version of the "engine" for the analytics.  Basically this simulates 10,000 iterations of a given scenario and uses that to generate probabilistic interpretations catanalytics_v1 is the first draft of a working javascript version of said engine, using google charts to generate some quick vizualizations 
+- `monte_carlo_v1` – a Python version of the analytics engine. This simulates thousands of iterations of a given scenario to produce probabilistic interpretations.
+- `catanalytics_v1.html` – the first draft of a working JavaScript version of the engine using Google Charts for quick visualizations.
+
+## Farcaster mini app
+
+The repository now includes a minimal [Farcaster](https://www.farcaster.xyz/) mini app for running a simulation from a Farcaster Frame. The mini app lives in the `farcaster-app` directory and exposes a simple frame that returns the probability of obtaining a desired basket of resources after five rolls.
+
+To run the mini app locally:
+
+```bash
+cd farcaster-app
+node index.js
+```
+
+The server starts on port `3000`. Visit `http://localhost:3000/` to render the initial frame or use a Farcaster client that supports Frames.
 
 MOAR glory to come!
+
