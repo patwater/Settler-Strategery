@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catanalytics - Settlers of Catan Strategy Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <h1><span class="logo-icon">&#x1F3B2;</span> Catanalytics</h1>
+            <p class="tagline">Data-driven strategy for Settlers of Catan</p>
+        </div>
+    </header>
+
+    <nav id="main-nav">
+        <button class="nav-btn active" data-tab="dice-ref">Dice Probabilities</button>
+        <button class="nav-btn" data-tab="monte-carlo">Monte Carlo Sim</button>
+        <button class="nav-btn" data-tab="number-compare">Number Comparison</button>
+        <button class="nav-btn" data-tab="basket-calc">Build Calculator</button>
+        <button class="nav-btn" data-tab="placement">Placement Advisor</button>
+        <button class="nav-btn" data-tab="weird-games">Weird Games</button>
+    </nav>
+
+    <main>
+        <!-- TAB 1: Dice Probability Reference -->
+        <section id="dice-ref" class="tab-panel active">
+            <h2>Dice Roll Probabilities</h2>
+            <p class="section-desc">The foundation of all Catan strategy: understanding the probability of each dice roll with two six-sided dice. The number of "dots" on each Catan number token represents its relative probability.</p>
+
+            <div class="two-col">
+                <div class="col">
+                    <table class="prob-table">
+                        <thead>
+                            <tr><th>Roll</th><th>Combinations</th><th>Probability</th><th>Dots</th><th>Expected per 36 rolls</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>2</td><td>1</td><td>2.78%</td><td>1 &bull;</td><td>1</td></tr>
+                            <tr><td>3</td><td>2</td><td>5.56%</td><td>2 &bull;&bull;</td><td>2</td></tr>
+                            <tr><td>4</td><td>3</td><td>8.33%</td><td>3 &bull;&bull;&bull;</td><td>3</td></tr>
+                            <tr><td>5</td><td>4</td><td>11.11%</td><td>4 &bull;&bull;&bull;&bull;</td><td>4</td></tr>
+                            <tr class="highlight-row"><td>6</td><td>5</td><td>13.89%</td><td>5 &bull;&bull;&bull;&bull;&bull;</td><td>5</td></tr>
+                            <tr class="highlight-row"><td>7</td><td>6</td><td>16.67%</td><td>&mdash;</td><td>6</td></tr>
+                            <tr class="highlight-row"><td>8</td><td>5</td><td>13.89%</td><td>5 &bull;&bull;&bull;&bull;&bull;</td><td>5</td></tr>
+                            <tr><td>9</td><td>4</td><td>11.11%</td><td>4 &bull;&bull;&bull;&bull;</td><td>4</td></tr>
+                            <tr><td>10</td><td>3</td><td>8.33%</td><td>3 &bull;&bull;&bull;</td><td>3</td></tr>
+                            <tr><td>11</td><td>2</td><td>5.56%</td><td>2 &bull;&bull;</td><td>2</td></tr>
+                            <tr><td>12</td><td>1</td><td>2.78%</td><td>1 &bull;</td><td>1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col">
+                    <canvas id="dice-chart"></canvas>
+                    <div class="insight-box">
+                        <h4>Key Insights</h4>
+                        <ul>
+                            <li><strong>6 and 8</strong> are the most valuable production numbers (5 dots each, 13.89% chance).</li>
+                            <li><strong>7</strong> is the most common roll (16.67%) &mdash; and triggers the robber.</li>
+                            <li>A <strong>6 or 8</strong> hits 5 out of every 36 rolls on average. A <strong>2 or 12</strong> hits only 1.</li>
+                            <li>Numbers are symmetric: 5 and 9 are equally likely, 4 and 10, etc.</li>
+                            <li>The total "dots" across all your settlements measure your expected resource income.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Monte Carlo Simulator -->
+        <section id="monte-carlo" class="tab-panel">
+            <h2>Monte Carlo Resource Simulator</h2>
+            <p class="section-desc">Simulate thousands of Catan games to see how your resource production plays out over time. Enter the dice numbers on your hexes for each resource type.</p>
+
+            <div class="sim-controls">
+                <div class="resource-inputs">
+                    <div class="resource-input wood">
+                        <label>Wood <span class="res-icon">&#x1F332;</span></label>
+                        <input type="text" id="mc-wood" placeholder="e.g. 6,9" value="6,9">
+                    </div>
+                    <div class="resource-input wheat">
+                        <label>Wheat <span class="res-icon">&#x1F33E;</span></label>
+                        <input type="text" id="mc-wheat" placeholder="e.g. 5,10" value="5,10">
+                    </div>
+                    <div class="resource-input brick">
+                        <label>Brick <span class="res-icon">&#x1F9F1;</span></label>
+                        <input type="text" id="mc-brick" placeholder="e.g. 8" value="8">
+                    </div>
+                    <div class="resource-input ore">
+                        <label>Ore <span class="res-icon">&#x26F0;</span></label>
+                        <input type="text" id="mc-ore" placeholder="e.g. 4,11" value="4,11">
+                    </div>
+                    <div class="resource-input sheep">
+                        <label>Sheep <span class="res-icon">&#x1F411;</span></label>
+                        <input type="text" id="mc-sheep" placeholder="e.g. 3" value="3">
+                    </div>
+                </div>
+                <div class="sim-params">
+                    <label>Turns per game: <input type="number" id="mc-turns" value="60" min="5" max="200"></label>
+                    <label>Iterations: <input type="number" id="mc-iterations" value="10000" min="100" max="100000" step="1000"></label>
+                    <button id="mc-run" class="btn-primary">Run Simulation</button>
+                </div>
+            </div>
+
+            <div id="mc-status" class="status-bar" style="display:none;"></div>
+
+            <div id="mc-results" style="display:none;">
+                <div class="stats-grid" id="mc-stats"></div>
+                <div class="chart-grid">
+                    <div class="chart-card"><canvas id="mc-chart-wood"></canvas></div>
+                    <div class="chart-card"><canvas id="mc-chart-wheat"></canvas></div>
+                    <div class="chart-card"><canvas id="mc-chart-brick"></canvas></div>
+                    <div class="chart-card"><canvas id="mc-chart-ore"></canvas></div>
+                    <div class="chart-card"><canvas id="mc-chart-sheep"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Number Comparison -->
+        <section id="number-compare" class="tab-panel">
+            <h2>Number Comparison Analyzer</h2>
+            <p class="section-desc">Is placing on a 3 and a 4 as good as a single 8? Compare any set of hex numbers head-to-head with Monte Carlo simulations to find out.</p>
+
+            <div class="compare-controls">
+                <div class="compare-group group-a">
+                    <h3>Strategy A</h3>
+                    <input type="text" id="cmp-a" placeholder="e.g. 3,4" value="3,4">
+                    <p class="input-hint">Comma-separated dice numbers</p>
+                </div>
+                <div class="compare-vs">VS</div>
+                <div class="compare-group group-b">
+                    <h3>Strategy B</h3>
+                    <input type="text" id="cmp-b" placeholder="e.g. 8" value="8">
+                    <p class="input-hint">Comma-separated dice numbers</p>
+                </div>
+            </div>
+            <div class="sim-params" style="justify-content:center;">
+                <label>Turns: <input type="number" id="cmp-turns" value="60" min="5" max="200"></label>
+                <label>Iterations: <input type="number" id="cmp-iterations" value="10000" min="100" max="100000" step="1000"></label>
+                <button id="cmp-run" class="btn-primary">Compare</button>
+            </div>
+
+            <div id="cmp-status" class="status-bar" style="display:none;"></div>
+
+            <div id="cmp-results" style="display:none;">
+                <div class="stats-grid" id="cmp-stats"></div>
+                <div class="chart-card full-width"><canvas id="cmp-chart"></canvas></div>
+                <div class="insight-box" id="cmp-insight"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: Build Calculator -->
+        <section id="basket-calc" class="tab-panel">
+            <h2>Build Timeline Calculator</h2>
+            <p class="section-desc">How many turns until you can afford that city or dev card? Enter your production numbers and the resources you need, and see the cumulative probability of affording it by each turn.</p>
+
+            <div class="basket-controls">
+                <div class="resource-inputs">
+                    <div class="resource-input wood">
+                        <label>Wood <span class="res-icon">&#x1F332;</span> hexes</label>
+                        <input type="text" id="bk-wood-prod" placeholder="e.g. 6,9" value="6,9">
+                    </div>
+                    <div class="resource-input wheat">
+                        <label>Wheat <span class="res-icon">&#x1F33E;</span> hexes</label>
+                        <input type="text" id="bk-wheat-prod" placeholder="e.g. 5" value="5">
+                    </div>
+                    <div class="resource-input brick">
+                        <label>Brick <span class="res-icon">&#x1F9F1;</span> hexes</label>
+                        <input type="text" id="bk-brick-prod" placeholder="e.g. 8" value="8">
+                    </div>
+                    <div class="resource-input ore">
+                        <label>Ore <span class="res-icon">&#x26F0;</span> hexes</label>
+                        <input type="text" id="bk-ore-prod" placeholder="e.g. 4" value="4">
+                    </div>
+                    <div class="resource-input sheep">
+                        <label>Sheep <span class="res-icon">&#x1F411;</span> hexes</label>
+                        <input type="text" id="bk-sheep-prod" placeholder="e.g. 3" value="3">
+                    </div>
+                </div>
+
+                <h3>Target Build Cost</h3>
+                <div class="build-presets">
+                    <button class="preset-btn" data-wood="1" data-wheat="1" data-brick="1" data-ore="0" data-sheep="1">Settlement</button>
+                    <button class="preset-btn" data-wood="0" data-wheat="2" data-brick="0" data-ore="3" data-sheep="0">City</button>
+                    <button class="preset-btn" data-wood="0" data-wheat="1" data-brick="0" data-ore="1" data-sheep="1">Dev Card</button>
+                    <button class="preset-btn" data-wood="1" data-wheat="0" data-brick="1" data-ore="0" data-sheep="0">Road</button>
+                    <button class="preset-btn active" data-wood="0" data-wheat="2" data-brick="0" data-ore="3" data-sheep="0">Custom</button>
+                </div>
+                <div class="basket-target">
+                    <label>Wood: <input type="number" id="bk-wood-need" value="0" min="0" max="20"></label>
+                    <label>Wheat: <input type="number" id="bk-wheat-need" value="2" min="0" max="20"></label>
+                    <label>Brick: <input type="number" id="bk-brick-need" value="0" min="0" max="20"></label>
+                    <label>Ore: <input type="number" id="bk-ore-need" value="3" min="0" max="20"></label>
+                    <label>Sheep: <input type="number" id="bk-sheep-need" value="0" min="0" max="20"></label>
+                </div>
+
+                <div class="sim-params">
+                    <label>Max turns: <input type="number" id="bk-turns" value="15" min="1" max="60"></label>
+                    <label>Iterations: <input type="number" id="bk-iterations" value="10000" min="100" max="100000" step="1000"></label>
+                    <button id="bk-run" class="btn-primary">Calculate</button>
+                </div>
+            </div>
+
+            <div id="bk-status" class="status-bar" style="display:none;"></div>
+
+            <div id="bk-results" style="display:none;">
+                <div class="chart-card full-width"><canvas id="bk-chart"></canvas></div>
+                <div class="stats-grid" id="bk-stats"></div>
+            </div>
+        </section>
+
+        <!-- TAB 5: Placement Advisor -->
+        <section id="placement" class="tab-panel">
+            <h2>Settlement Placement Advisor</h2>
+            <p class="section-desc">Compare potential settlement spots by entering the hex numbers and resource types at each intersection. See production scores, resource diversity, and expected income at a glance.</p>
+
+            <div id="placement-spots">
+                <div class="placement-spot" data-spot="1">
+                    <h3>Spot 1</h3>
+                    <div class="spot-hexes">
+                        <div class="hex-entry">
+                            <select class="hex-resource">
+                                <option value="wood">Wood</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="brick">Brick</option>
+                                <option value="ore">Ore</option>
+                                <option value="sheep">Sheep</option>
+                                <option value="desert">Desert</option>
+                            </select>
+                            <input type="number" class="hex-number" min="2" max="12" value="6" placeholder="#">
+                        </div>
+                        <div class="hex-entry">
+                            <select class="hex-resource">
+                                <option value="wood">Wood</option>
+                                <option value="wheat" selected>Wheat</option>
+                                <option value="brick">Brick</option>
+                                <option value="ore">Ore</option>
+                                <option value="sheep">Sheep</option>
+                                <option value="desert">Desert</option>
+                            </select>
+                            <input type="number" class="hex-number" min="2" max="12" value="8" placeholder="#">
+                        </div>
+                        <div class="hex-entry">
+                            <select class="hex-resource">
+                                <option value="wood">Wood</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="brick">Brick</option>
+                                <option value="ore" selected>Ore</option>
+                                <option value="sheep">Sheep</option>
+                                <option value="desert">Desert</option>
+                            </select>
+                            <input type="number" class="hex-number" min="2" max="12" value="5" placeholder="#">
+                        </div>
+                    </div>
+                </div>
+                <div class="placement-spot" data-spot="2">
+                    <h3>Spot 2</h3>
+                    <div class="spot-hexes">
+                        <div class="hex-entry">
+                            <select class="hex-resource">
+                                <option value="wood">Wood</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="brick" selected>Brick</option>
+                                <option value="ore">Ore</option>
+                                <option value="sheep">Sheep</option>
+                                <option value="desert">Desert</option>
+                            </select>
+                            <input type="number" class="hex-number" min="2" max="12" value="9" placeholder="#">
+                        </div>
+                        <div class="hex-entry">
+                            <select class="hex-resource">
+                                <option value="wood">Wood</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="brick">Brick</option>
+                                <option value="ore">Ore</option>
+                                <option value="sheep" selected>Sheep</option>
+                                <option value="desert">Desert</option>
+                            </select>
+                            <input type="number" class="hex-number" min="2" max="12" value="10" placeholder="#">
+                        </div>
+                        <div class="hex-entry">
+                            <select class="hex-resource">
+                                <option value="wood" selected>Wood</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="brick">Brick</option>
+                                <option value="ore">Ore</option>
+                                <option value="sheep">Sheep</option>
+                                <option value="desert">Desert</option>
+                            </select>
+                            <input type="number" class="hex-number" min="2" max="12" value="4" placeholder="#">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="placement-actions">
+                <button id="add-spot" class="btn-secondary">+ Add Spot</button>
+                <button id="placement-run" class="btn-primary">Analyze Placements</button>
+            </div>
+
+            <div id="placement-results" style="display:none;">
+                <div class="chart-card full-width"><canvas id="placement-chart"></canvas></div>
+                <div id="placement-cards"></div>
+            </div>
+        </section>
+
+        <!-- TAB 6: Weird Games -->
+        <section id="weird-games" class="tab-panel">
+            <h2>Weird Games Analyzer</h2>
+            <p class="section-desc">How often do "weird" outcomes happen &mdash; like 12 being rolled more than 8 in a single game? Simulate thousands of games and find out how common statistical anomalies really are. This analysis was inspired by real gameplay where unlikely outcomes felt surprisingly frequent.</p>
+
+            <div class="weird-controls">
+                <div class="weird-scenario">
+                    <h3>Define "Weird"</h3>
+                    <p>A "weird" event: a <strong>less likely</strong> number is rolled more than a <strong>more likely</strong> number in a single game.</p>
+                    <div class="weird-pair">
+                        <label>Underdog number: <input type="number" id="weird-low" value="12" min="2" max="12"></label>
+                        <label>Favorite number: <input type="number" id="weird-high" value="8" min="2" max="12"></label>
+                    </div>
+                </div>
+                <div class="sim-params">
+                    <label>Turns per game: <input type="number" id="weird-turns" value="60" min="5" max="200"></label>
+                    <label>Games to simulate: <input type="number" id="weird-iterations" value="100000" min="1000" max="500000" step="10000"></label>
+                    <button id="weird-run" class="btn-primary">Simulate</button>
+                </div>
+            </div>
+
+            <div id="weird-status" class="status-bar" style="display:none;"></div>
+
+            <div id="weird-results" style="display:none;">
+                <div class="stats-grid" id="weird-stats"></div>
+                <div class="two-col">
+                    <div class="chart-card"><canvas id="weird-chart-freq"></canvas></div>
+                    <div class="chart-card"><canvas id="weird-chart-dist"></canvas></div>
+                </div>
+                <div class="insight-box" id="weird-insight"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Catanalytics &mdash; Open source Settlers of Catan analytics. All simulations run client-side in your browser.</p>
+        <p><a href="https://github.com/patwater/Settler-Strategery">GitHub Repository</a></p>
+    </footer>
+
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
